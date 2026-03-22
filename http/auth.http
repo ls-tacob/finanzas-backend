@@ -1,0 +1,21 @@
+### Configuración de Variables
+@baseUrl = http://192.168.0.39:3000
+@correo = santi@gmail.com
+@password = pass1234
+
+### 1. Intento de Login (Obtener el Token)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "{{correo}}",
+  "password": "{{password}}"
+}
+
+### Guardar el token de la respuesta para las siguientes peticiones
+@authToken = {{login.response.body.access_token}}
+
+### 2. Prueba de una ruta protegida (Aún no la creamos, pero así se vería)
+GET {{baseUrl}}/user/profile
+Authorization: Bearer {{authToken}}
