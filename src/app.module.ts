@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { BudgetModule } from './budget/budget.module';
+import { BudgetService } from './budget/budget.service';
 
 @Module({
   imports: [
@@ -28,6 +28,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         synchronize: false, // Seguimos con false por seguridad
       }),
     }),
+
+    BudgetModule,
   ],
+  providers: [BudgetService],
 })
 export class AppModule {}

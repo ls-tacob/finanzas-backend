@@ -1,15 +1,18 @@
 import {
   Entity,
   Column,
-  PrimaryColumn,
   CreateDateColumn,
   OneToOne,
+  PrimaryGeneratedColumn,
 } from 'typeorm';
 import { UserInfo } from './user-info.entity';
 
-@Entity('USUARIO') // Nombre exacto de tu tabla en Oracle
+@Entity('USUARIO')
 export class User {
-  @PrimaryColumn({ name: 'CEDULA' })
+  @PrimaryGeneratedColumn({ name: 'ID_USUARIO' }) // Nuevo ID Autoincremental
+  idUsuario: number;
+
+  @Column({ name: 'CEDULA', unique: true }) // Ya no es PK, ahora es Unique
   cedula: string;
 
   @Column({ name: 'NOMBRES' })
@@ -21,11 +24,12 @@ export class User {
   @Column({ name: 'ID_ROL' })
   idRol: number;
 
-  @Column({ name: 'ESTADO', default: 'A' })
-  estado: string;
   @Column({ name: 'PASSWORD' })
   password: string;
-  // Campos de auditoría
+
+  @Column({ name: 'ESTADO', default: 'A' })
+  estado: string;
+
   @Column({ name: 'DELLOG', nullable: true })
   dellog: string;
 
@@ -36,5 +40,5 @@ export class User {
   ip: string;
 
   @OneToOne(() => UserInfo, (info) => info.usuario)
-  info: UserInfo; //
+  info: UserInfo;
 }

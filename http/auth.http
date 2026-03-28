@@ -1,7 +1,7 @@
 ### Configuración de Variables
-@baseUrl = http://192.168.0.39:3000
-@correo = santi@gmail.com
-@password = pass1234
+@baseUrl = http://192.168.2.54:3000
+@correo = santiago_prwo_tewks5sst@ejemplo.com
+@password = MiClaveSegura123!
 
 ### 1. Intento de Login (Obtener el Token)
 # @name login

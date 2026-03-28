@@ -12,8 +12,8 @@ export class UserInfo {
   @PrimaryGeneratedColumn({ name: 'ID_INFO' })
   idInfo: number;
 
-  @Column({ name: 'CEDULA' })
-  cedula: string;
+  @Column({ name: 'ID_USUARIO' }) // FK apuntando al ID numérico
+  idUsuario: number;
 
   @Column({ name: 'EDAD', nullable: true })
   edad: number;
@@ -21,10 +21,19 @@ export class UserInfo {
   @Column({ name: 'CORREO', unique: true })
   correo: string;
 
+  @Column({ name: 'TELEFONO', nullable: false }) // Añadimos el campo faltante
+  telefono: string;
+
   @Column({ name: 'SUELDO_ACTUAL', type: 'number', precision: 10, scale: 2 })
   sueldoActual: number;
 
-  @OneToOne(() => User, (user) => user.info) // Apunta a la propiedad 'info' en User
-  @JoinColumn({ name: 'CEDULA', referencedColumnName: 'cedula' })
+  @OneToOne(() => User, (user) => user.info)
+  @JoinColumn({ name: 'ID_USUARIO' }) // La relación ahora es por ID_USUARIO
   usuario: User;
+
+  @Column({ name: 'PROFESION', nullable: true }) // <--- Agregamos la profesión
+  profesion: string;
+
+  @Column({ name: 'IP', nullable: true }) // <--- ESTO FALTA EN TU ARCHIVO
+  ip: string;
 }

@@ -1,0 +1,39 @@
+### Variables
+@baseUrl = http://192.168.2.54:3000
+
+### 1. LOGIN
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "santiago_prwo_tewks5sst@ejemplo.com",
+  "password": "MiClaveSegura123!"
+}
+
+> {%
+  // Guardar el token globalmente
+  const token = response.body.access_token;
+  client.global.set("auth_token", token);
+  console.log("Token guardado:", token);
+%}
+
+### 2. VERIFICAR TOKEN
+GET {{baseUrl}}/auth/test
+Authorization: Bearer {{auth_token}}
+
+### 3. CREAR PRESUPUESTO
+POST {{baseUrl}}/budgets
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "Presupuesto Automático",
+  "startDate": "2026-03-01",
+  "endDate": "2026-03-31",
+  "totalAmount": 5000
+}
+
+### 4. OBTENER PRESUPUESTOS
+GET {{baseUrl}}/budgets
+Authorization: Bearer {{auth_token}}

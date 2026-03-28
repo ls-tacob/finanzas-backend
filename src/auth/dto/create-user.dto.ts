@@ -1,8 +1,9 @@
-import { IsString, IsEmail, IsNumber, IsNotEmpty, MinLength } from 'class-validator';
+import { IsString, IsEmail, IsNumber, IsNotEmpty, MinLength, IsOptional, MaxLength, IsPositive, Matches } from 'class-validator';
 
 export class CreateUserDto {
   @IsString()
   @IsNotEmpty()
+  @MaxLength(10)
   cedula: string;
 
   @IsString()
@@ -14,15 +15,36 @@ export class CreateUserDto {
   apellidos: string;
 
   @IsNumber()
+  @IsNotEmpty()
   idRol: number;
 
   @IsEmail()
+  @IsNotEmpty()
   correo: string;
 
   @IsString()
   @MinLength(8)
   password: string;
 
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/^[0-9+]+$/, { message: 'El teléfono solo debe contener números y el símbolo +' })
+  telefono: string; // <-- Aquí está el que faltaba
+
+  @IsOptional()
   @IsNumber()
-  sueldoActual: number;
+  edad?: number;
+
+  @IsOptional()
+  @IsString()
+  direccion?: string;
+
+  @IsOptional() // Permite que no venga en el JSON
+  @IsString()
+  profesion?: string;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
+  sueldoActual?: number;
 }

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm'; // Importamos DataSource
 import { User } from './entities/user.entity';
@@ -18,8 +22,21 @@ export class UserService { // Cambiado a export class (sin default)
   ) {}
 
   async create(createUserDto: CreateUserDto, ip: string) {
-    console.log('DATOS RECIBIDOS:', JSON.stringify(createUserDto, null, 2));
-    console.log('IP DETECTADA:', ip);
+    // 1. Validación robusta antes de iniciar transacción
+    const existingUser = await this.userRepository.findOne({
+      where: [
+        { cedula: createUserDto.cedula },
+        { info: { correo: createUserDto.correo } }
+      ],
+      relations: ['info']
+    });
+
+    if (existingUser) {
+      const mensaje = existingUser.cedula === createUserDto.cedula
+        ? 'La cédula ya está registrada'
+        : 'El correo ya está registrado';
+      throw new ConflictException(mensaje);
+    }
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(createUserDto.password, salt);
     const queryRunner = this.dataSource.createQueryRunner();
@@ -28,26 +45,29 @@ export class UserService { // Cambiado a export class (sin default)
     await queryRunner.startTransaction();
 
     try {
-      // 1. Guardar en tabla USUARIO
-      const user = new User();
-      user.cedula = createUserDto.cedula;
-      user.nombres = createUserDto.nombres;
-      user.apellidos = createUserDto.apellidos;
-      user.idRol = createUserDto.idRol;
-      user.password = hashedPassword; // Asegúrate de que esta variable tenga el hash
-      user.ip = ip;
-      user.estado = 'A';
 
-// En lugar de queryRunner.manager.create, usa el objeto que acabamos de instanciar
-      const savedUser = await queryRunner.manager.save(user);
-
-      // 2. Guardar en tabla USUARIO_INFO
-      const userInfo = queryRunner.manager.create(UserInfo, {
-        cedula: savedUser.cedula,
-        correo: createUserDto.correo,
-        sueldoActual: createUserDto.sueldoActual || 0,
+      const user = queryRunner.manager.create(User, {
+        cedula: createUserDto.cedula,
+        nombres: createUserDto.nombres,
+        apellidos: createUserDto.apellidos,
+        idRol: createUserDto.idRol,
+        password: hashedPassword,
         ip: ip,
       });
+      const savedUser = await queryRunner.manager.save(user);
+
+// 2. Guardar en tabla USUARIO_INFO
+      const userInfo = queryRunner.manager.create(UserInfo, {
+        idUsuario: savedUser.idUsuario,
+        correo: createUserDto.correo,
+        telefono: createUserDto.telefono,
+        profesion: createUserDto.profesion,
+        sueldoActual: createUserDto.sueldoActual || 0,
+        edad: createUserDto.edad,
+        direccion: createUserDto.direccion,
+        ip: ip,
+      });
+
       await queryRunner.manager.save(userInfo);
 
       await queryRunner.commitTransaction();
@@ -67,16 +87,19 @@ export class UserService { // Cambiado a export class (sin default)
     }
   }
 
-// En tu UserService
+  // En user.service.ts
   async findOneByEmail(correo: string): Promise<User> {
     const user = await this.userRepository.findOne({
       where: {
-        info: { correo: correo } // Buscamos DENTRO de la relación 'info'
+        info: { correo: correo } // Busca en la tabla hija
       },
-      relations: ['info'] // Cargamos la tabla hija para tener los datos
+      relations: ['info'] // Carga el JOIN con USUARIO_INFO
     });
 
-    if (!user) throw new NotFoundException('Usuario no encontrado');
+    if (!user) {
+      throw new NotFoundException('Las credenciales proporcionadas son incorrectas');
+    }
+
     return user;
   }
 }

@@ -1,15 +1,18 @@
 
-@baseUrl = http://192.168.0.39:3000
+@baseUrl = http://192.168.2.54:3000
 ### Petición de Registro
 POST {{baseUrl}}/user/register
 Content-Type: application/json
 
+
 {
-  "cedula": "1725481170",
+  "cedula": "1725203535",
   "nombres": "Santiago",
   "apellidos": "Taco",
   "idRol": 1,
-  "correo": "santiagotjhkjhest@ejemplo.com",
+  "correo": "santiago_prwo_tewks5sst@ejemplo.com",
   "password": "MiClaveSegura123!",
-  "sueldoActual": 1200.50
+  "telefono": "+593987654321",
+  "profesion": "Ingeniero de Sistemas",
+  "sueldoActual": 2500.00
 }
