@@ -14,6 +14,12 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       throw new UnauthorizedException('No se proporcionó token');
     }
 
+    const token = authHeader.split(' ')[1];
+    if (!token) {
+      console.log('❌ El token está vacío');
+      throw new UnauthorizedException('Token no válido');
+    }
+
     return super.canActivate(context);
   }
 

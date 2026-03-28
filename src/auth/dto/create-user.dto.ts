@@ -43,6 +43,11 @@ export class CreateUserDto {
   @IsString()
   profesion?: string;
 
+  @IsOptional() // Permite que no venga en el JSON
+  @MinLength(1)
+  @IsString()
+  estado?: string;
+
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()

@@ -26,4 +26,5 @@ export class BudgetController {
     const userId = req.user.idUsuario; // <--- ID numérico
     return this.budgetService.findByUser(userId);
   }
+
 }

@@ -102,4 +102,88 @@ export class UserService { // Cambiado a export class (sin default)
 
     return user;
   }
+  // LISTAR TODOS LOS USUARIOS
+  async findAll() {
+    return await this.userRepository.find({
+      where: { estado: 'A' }, // Solo activos
+      relations: ['info'],
+      order: { apellidos: 'ASC' }
+    });
+  }
+  async findByCedula(cedula: string) {
+    const user = await this.userRepository.findOne({
+      where: {
+        cedula: cedula,
+        estado: 'A' // Solo usuarios activos
+      },
+      relations: ['info'] // Carga los datos de USUARIO_INFO
+    });
+
+    if (!user) {
+      throw new NotFoundException(`Usuario con cédula ${cedula} no encontrado`);
+    }
+
+    return user;
+  }
+  async update(id: number, updateUserDto: Partial<CreateUserDto>) {
+    // 1. Verificar si el usuario existe
+    const user = await this.userRepository.findOne({
+      where: { idUsuario: id },
+      relations: ['info']
+    });
+
+    if (!user) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    // 2. Si se intenta cambiar el correo, verificar que no pertenezca a otro
+    if (updateUserDto.correo && updateUserDto.correo !== user.info?.correo) {
+      const emailExists = await this.userInfoRepository.findOne({
+        where: { correo: updateUserDto.correo }
+      });
+      if (emailExists) {
+        throw new ConflictException('El nuevo correo ya está registrado por otro usuario');
+      }
+    }
+
+    // 3. Actualizar tabla principal (USUARIO)
+    const { nombres, apellidos, idRol, estado } = updateUserDto;
+    await this.userRepository.update(id, {
+      nombres,
+      apellidos,
+      idRol,
+      estado
+    });
+
+    // 4. Actualizar tabla de detalle (USUARIO_INFO)
+    if (user.info) {
+      const { correo, telefono, profesion, sueldoActual, edad } = updateUserDto;
+      await this.userInfoRepository.update(user.info.idInfo, {
+        correo,
+        telefono,
+        profesion,
+        sueldoActual,
+        edad
+      });
+    }
+
+    return { message: 'Usuario actualizado exitosamente' };
+  }
+
+  async remove(id: number) {
+    const user = await this.userRepository.findOne({
+      where: { idUsuario: id, dellog: 'N' } // Buscamos solo los NO borrados
+    });
+
+    if (!user) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    await this.userRepository.update(id, {
+      dellog: 'S',        // Marcamos como borrado
+      estado: 'I'         // 'I' de Inactivo, para que coincida con tu VARCHAR2(1)
+    });
+
+    return { message: 'Eliminación lógica exitosa' };
+  }
 }

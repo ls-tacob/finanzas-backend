@@ -30,8 +30,8 @@ export class User {
   @Column({ name: 'ESTADO', default: 'A' })
   estado: string;
 
-  @Column({ name: 'DELLOG', nullable: true })
-  dellog: string;
+  @Column({ name: 'DELLOG', default: 'N' })
+  dellog: 'S' | 'N';
 
   @CreateDateColumn({ name: 'FECHA' })
   fecha: Date;

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common'; // Añadir forwardRef
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -7,7 +7,7 @@ import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { User } from '../user/entities/user.entity';
-import { UserModule } from '../user/user.module'; // <--- IMPORTAR UserModule
+import { UserModule } from '../user/user.module';
 
 @Module({
   imports: [
@@ -23,7 +23,7 @@ import { UserModule } from '../user/user.module'; // <--- IMPORTAR UserModule
       inject: [ConfigService],
     }),
     TypeOrmModule.forFeature([User]),
-    UserModule, // <--- IMPORTAR UserModule para tener UserService disponible
+    forwardRef(() => UserModule), // Cambiar UserModule por forwardRef
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy],

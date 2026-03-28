@@ -1,0 +1,65 @@
+@baseUrl = http://192.168.0.186:3000
+
+### Petición de Registro
+POST {{baseUrl}}/user/register
+Content-Type: application/json
+
+{
+  "cedula": "1725209553",
+  "nombres": "Santiago",
+  "apellidos": "Taco",
+  "idRol": 1,
+  "correo": "santi@gmail.com",
+  "password": "clave123",
+  "telefono": "+593983724861",
+  "profesion": "Ingeniero de Sistemas",
+  "sueldoActual": 2500.00
+}
+### 1. Inicio de Sesión (Para obtener el Token)
+
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "santi@gmail.com",
+  "password": "clave123"
+}
+
+> {%
+  client.global.set("authToken", response.body.access_token);
+%}
+
+### 2. Obtener todos los Usuarios
+GET {{baseUrl}}/user
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+
+### Obtener Usuario por Cédula
+GET {{baseUrl}}/user/cedula/1725209553
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+### Actualizar un Usuario por ID
+# Supongamos que el ID es 1
+PATCH {{baseUrl}}/user/21
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "nombres": "Santi Batson",
+  "apellidos": "Taco M.",
+  "correo": "santi@gmail.com",
+  "telefono": "+593999888777",
+  "profesion": "Senior Fullstack Developer",
+  "sueldoActual": 3500.00,
+  "direccion": "Quito, Ecuador",
+  "edad": 29,
+  "idRol": 2
+}
+
+### Borrado lógico de usuario
+DELETE {{baseUrl}}/user/21
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
