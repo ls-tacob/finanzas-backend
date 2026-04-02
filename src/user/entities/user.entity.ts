@@ -10,7 +10,7 @@ import { UserInfo } from './user-info.entity';
 @Entity('USUARIO')
 export class User {
   @PrimaryGeneratedColumn({ name: 'ID_USUARIO' }) // Nuevo ID Autoincremental
-  idUsuario: number;
+  id: number;
 
   @Column({ name: 'CEDULA', unique: true }) // Ya no es PK, ahora es Unique
   cedula: string;

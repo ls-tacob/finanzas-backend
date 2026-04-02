@@ -26,32 +26,35 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: any) {
-    console.log('🔐 Validando token para usuario:', payload.sub);
+// En tu backend: jwt.strategy.ts
 
-    // Buscar usuario por cédula incluyendo la relación 'info' para obtener el correo
+  async validate(payload: any) {
+    // 1. Buscamos al usuario (Mantenemos la relación 'info' para tener sueldo/profesión)
     const user = await this.userRepository.findOne({
       where: { cedula: payload.sub },
-      relations: ['info'], // <--- IMPORTANTE: traer la relación UserInfo
+      relations: ['info'],
     });
 
     if (!user) {
-      console.log('❌ Usuario no encontrado:', payload.sub);
-      throw new UnauthorizedException('Usuario no encontrado');
+      throw new UnauthorizedException('Usuario no encontrado o token inválido');
     }
 
-    console.log('✅ Usuario autenticado:', user.cedula);
-
-    // Retornar datos que estarán en req.user
+    // 2. RETORNO ESTANDARIZADO:
+    // Aquí eliminamos la basura. Solo propiedades claras.
     return {
-      id: user.idUsuario,      // ID numérico
+      id: user.id,      // Estándar para IDs
+      role: user.idRol,        // Estándar para Roles
       cedula: user.cedula,
-      sub: payload.sub,
-      email: user.info?.correo || null, // <--- Correo desde la relación UserInfo
-      role: user.idRol,
+      email: user.info?.correo || null,
       nombres: user.nombres,
       apellidos: user.apellidos,
-      idUsuario: user.idUsuario,
+      // Metemos el perfil completo para que tus servicios de Finanzas tengan la data
+      perfil: user.info ? {
+        sueldo: user.info.sueldoActual,
+        profesion: user.info.profesion,
+        telefono: user.info.telefono,
+        edad: user.info.edad
+      } : null
     };
   }
 }

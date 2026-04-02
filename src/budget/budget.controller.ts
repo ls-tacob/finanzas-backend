@@ -13,7 +13,7 @@ export class BudgetController {
   async create(@Body() createBudgetDto: CreateBudgetDto, @Req() req) {
     // req.user ahora tiene:
     // { id, cedula, email, role, nombres, apellidos, idUsuario }
-    const userId = req.user.idUsuario; // <--- Usamos el ID numérico de la base de datos
+    const userId = req.user.id; // <--- Usamos el ID numérico de la base de datos
     const ip = req.ip || req.headers['x-forwarded-for'] || req.connection.remoteAddress;
 
     console.log('Usuario autenticado:', req.user.cedula, 'ID:', userId);
@@ -23,7 +23,7 @@ export class BudgetController {
 
   @Get()
   async findAllByUser(@Req() req) {
-    const userId = req.user.idUsuario; // <--- ID numérico
+    const userId = req.user.id; // <--- ID numérico
     return this.budgetService.findByUser(userId);
   }
 

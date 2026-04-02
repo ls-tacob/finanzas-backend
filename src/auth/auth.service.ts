@@ -27,15 +27,18 @@ export class AuthService {
   }
 
   async login(user: any) {
+    console.log('Datos del usuario en login:', user); // Revisa la terminal del Back
     const payload = {
       sub: user.cedula,
       email: user.info?.correo,
-      role: user.idRol
+      role: user.idRol // El token ya lo tiene, esto está bien
     };
 
     return {
       access_token: this.jwtService.sign(payload),
       user: {
+        id: user.id,             // <--- NUEVO: Agregamos el ID para el PATCH
+        idRol: user.idRol,       // <--- NUEVO: Agregamos el Rol para la lógica de la UI
         cedula: user.cedula,
         nombres: user.nombres,
         apellidos: user.apellidos,

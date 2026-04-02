@@ -14,8 +14,8 @@ export class CreateUserDto {
   @IsNotEmpty()
   apellidos: string;
 
+  @IsOptional()
   @IsNumber()
-  @IsNotEmpty()
   idRol: number;
 
   @IsEmail()

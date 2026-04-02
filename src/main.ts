@@ -4,7 +4,7 @@ import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-
+  app.enableCors();
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -14,7 +14,10 @@ async function bootstrap() {
   );
 
 // En lugar de '0.0.0.0', pon tu IP de red:
-  await app.listen(3000, '192.168.0.186');
+  // red cable Dntic
+  await app.listen(3000, '192.168.2.54');
+  // red wifi Dntic
+  //await app.listen(3000, '172.16.1.32');
 
 // Y cambia el log para confirmar qué URL está levantando realmente
   const url = await app.getUrl();

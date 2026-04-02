@@ -58,7 +58,7 @@ export class UserService { // Cambiado a export class (sin default)
 
 // 2. Guardar en tabla USUARIO_INFO
       const userInfo = queryRunner.manager.create(UserInfo, {
-        idUsuario: savedUser.idUsuario,
+        id: savedUser.id,
         correo: createUserDto.correo,
         telefono: createUserDto.telefono,
         profesion: createUserDto.profesion,
@@ -125,46 +125,50 @@ export class UserService { // Cambiado a export class (sin default)
 
     return user;
   }
-  async update(id: number, updateUserDto: Partial<CreateUserDto>) {
-    // 1. Verificar si el usuario existe
+  // user.service.ts
+
+  async findById(id: number) {
     const user = await this.userRepository.findOne({
-      where: { idUsuario: id },
+      where: { id: id, dellog: 'N' }, // Buscamos por ID real de DB
       relations: ['info']
     });
 
-    if (!user) {
-      throw new NotFoundException('Usuario no encontrado');
-    }
+    if (!user) throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
 
-    // 2. Si se intenta cambiar el correo, verificar que no pertenezca a otro
-    if (updateUserDto.correo && updateUserDto.correo !== user.info?.correo) {
-      const emailExists = await this.userInfoRepository.findOne({
-        where: { correo: updateUserDto.correo }
-      });
-      if (emailExists) {
-        throw new ConflictException('El nuevo correo ya está registrado por otro usuario');
-      }
-    }
 
-    // 3. Actualizar tabla principal (USUARIO)
-    const { nombres, apellidos, idRol, estado } = updateUserDto;
-    await this.userRepository.update(id, {
-      nombres,
-      apellidos,
-      idRol,
-      estado
+    return user;
+  }
+
+  async update(id: number, updateUserDto: any) {
+    // 1. Buscamos el usuario y su relación
+    const user = await this.userRepository.findOne({
+      where: { id: id }, // Asegúrate si es 'id' o 'idUsuario'
+      relations: ['info']
     });
 
-    // 4. Actualizar tabla de detalle (USUARIO_INFO)
-    if (user.info) {
-      const { correo, telefono, profesion, sueldoActual, edad } = updateUserDto;
-      await this.userInfoRepository.update(user.info.idInfo, {
-        correo,
-        telefono,
-        profesion,
-        sueldoActual,
-        edad
+    if (!user) throw new NotFoundException('Usuario no encontrado');
+
+    // 2. EXTRAEMOS CON DESESTRUCTURACIÓN LIMPIA
+    // Sacamos 'info' (que trae edad, correo, etc.) y el resto (nombres, idRol, etc.)
+    const { info, ...userData } = updateUserDto;
+
+    // 3. Validación de Correo (solo si el admin envió el campo 'info')
+    if (info?.correo && info.correo !== user.info?.correo) {
+      const emailExists = await this.userInfoRepository.findOne({
+        where: { correo: info.correo }
       });
+      if (emailExists) throw new ConflictException('El correo ya está en uso');
+    }
+
+    // 4. Actualizar tabla principal (USUARIO)
+    // Solo actualizamos si userData tiene campos (nombres, apellidos, idRol, estado)
+    if (Object.keys(userData).length > 0) {
+      await this.userRepository.update(id, userData);
+    }
+
+    // 5. Actualizar tabla de detalle (USUARIO_INFO)
+    if (info && user.info) {
+      await this.userInfoRepository.update(user.info.idInfo, info);
     }
 
     return { message: 'Usuario actualizado exitosamente' };
@@ -172,7 +176,7 @@ export class UserService { // Cambiado a export class (sin default)
 
   async remove(id: number) {
     const user = await this.userRepository.findOne({
-      where: { idUsuario: id, dellog: 'N' } // Buscamos solo los NO borrados
+      where: { id: id, dellog: 'N' } // Buscamos solo los NO borrados
     });
 
     if (!user) {

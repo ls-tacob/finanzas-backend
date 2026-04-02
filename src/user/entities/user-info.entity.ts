@@ -13,7 +13,7 @@ export class UserInfo {
   idInfo: number;
 
   @Column({ name: 'ID_USUARIO' }) // FK apuntando al ID numérico
-  idUsuario: number;
+  id: number;
 
   @Column({ name: 'EDAD', nullable: true })
   edad: number;
