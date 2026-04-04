@@ -1,37 +1,45 @@
-import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany, CreateDateColumn } from 'typeorm';
 import { BudgetDetail } from './budget-detail.entity';
 
-@Entity('PRESUPUESTO') // Nombre exacto de tu tabla en Oracle
+@Entity('PRESUPUESTO')
 export class Budget {
   @PrimaryGeneratedColumn({ name: 'ID_PRESUPUESTO' })
-  id: number; // Mapea a ID_PRESUPUESTO (autogenerado)
+  id: number;
 
   @Column({ name: 'NOMBRE_PRESUPUESTO', length: 100 })
-  name: string; // Mapea a NOMBRE_PRESUPUESTO
+  name: string;
 
   @Column({ name: 'FECHA_INICIO', type: 'date' })
-  startDate: Date; // Mapea a FECHA_INICIO
+  startDate: string;
 
   @Column({ name: 'FECHA_FIN', type: 'date' })
-  endDate: Date; // Mapea a FECHA_FIN
-
-  @Column({ name: 'MONTO_TOTAL', type: 'decimal', precision: 10, scale: 2, default: 0 })
-  totalAmount: number; // Mapea a MONTO_TOTAL
-
-  @Column({ name: 'ID_CREADOR' })
-  creatorId: number; // Mapea a ID_CREADOR
-
-  @Column({ name: 'IP', length: 45, nullable: true })
-  ip: string; // Mapea a IP
+  endDate: string;
 
   @Column({
+    name: 'MONTO_TOTAL',
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    default: 0
+  })
+  totalAmount: number;
+
+  @Column({ name: 'ID_CREADOR' })
+  creatorId: number;
+
+  @Column({ name: 'IP', length: 45, nullable: true })
+  ip: string;
+
+  @CreateDateColumn({
     name: 'FECHA_REGISTRO',
     type: 'timestamp',
     default: () => 'CURRENT_TIMESTAMP'
   })
-  createdAt: Date; // Mapea a FECHA_REGISTRO
+  createdAt: Date;
 
-  // Relación: Un presupuesto tiene muchos detalles
-  @OneToMany(() => BudgetDetail, (detail) => detail.budget, { cascade: true })
+  @OneToMany(() => BudgetDetail, (detail) => detail.budget, {
+    cascade: true,
+    eager: false
+  })
   details: BudgetDetail[];
 }

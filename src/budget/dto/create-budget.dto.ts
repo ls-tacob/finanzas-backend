@@ -1,35 +1,37 @@
-import { IsString, IsNumber, IsDateString, IsOptional, IsArray, ValidateNested, Min, IsPositive } from 'class-validator';
+import { IsString, IsNumber, IsDateString, IsOptional, IsArray, ValidateNested, Min, IsPositive, Max } from 'class-validator';
 import { Type } from 'class-transformer';
 
 // DTO para los detalles del presupuesto
 export class BudgetDetailDto {
   @IsNumber()
   @IsPositive()
-  categoryId: number; // ID de la categoría
+  categoryId: number;
 
   @IsNumber()
-  @Min(0)
-  estimatedAmount: number; // Monto estimado para esa categoría
+  @Min(0.01)
+  @Max(99999999.99)
+  estimatedAmount: number;
 }
 
 // DTO principal para crear presupuesto
 export class CreateBudgetDto {
   @IsString()
-  name: string; // Nombre del presupuesto
+  name: string;
 
   @IsDateString()
-  startDate: string; // Fecha inicio (formato YYYY-MM-DD)
+  startDate: string;
 
   @IsDateString()
-  endDate: string; // Fecha fin
+  endDate: string;
 
   @IsNumber()
-  @Min(0)
-  totalAmount: number; // Monto total
+  @Min(0.01)
+  @Max(999999999.99)
+  totalAmount: number;
 
-  @IsOptional() // Este campo es opcional
+  @IsOptional()
   @IsArray()
-  @ValidateNested({ each: true }) // Valida cada elemento del array
-  @Type(() => BudgetDetailDto) // Convierte a objeto BudgetDetailDto
-  details?: BudgetDetailDto[]; // Detalles (opcional)
+  @ValidateNested({ each: true })
+  @Type(() => BudgetDetailDto)
+  details?: BudgetDetailDto[];
 }

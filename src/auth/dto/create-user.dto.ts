@@ -18,8 +18,8 @@ export class CreateUserDto {
   @IsNumber()
   idRol: number;
 
-  @IsEmail()
-  @IsNotEmpty()
+  @IsEmail({}, { message: 'El formato del correo electrónico no es válido.' })
+  @IsNotEmpty({ message: 'El correo es obligatorio.' })
   correo: string;
 
   @IsString()

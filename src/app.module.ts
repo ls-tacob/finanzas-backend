@@ -7,6 +7,8 @@ import { BudgetModule } from './budget/budget.module';
 import { BudgetService } from './budget/budget.service';
 import { CurrencyService } from './currency/currency.service';
 import { CurrencyModule } from './currency/currency.module';
+import { CategoryModule } from './category/category.module';
+import { GastoModule } from './gasto/gasto.module';
 
 @Module({
   imports: [
@@ -34,6 +36,10 @@ import { CurrencyModule } from './currency/currency.module';
     BudgetModule,
 
     CurrencyModule,
+
+    CategoryModule,
+
+    GastoModule,
   ],
   providers: [BudgetService, CurrencyService],
 })
