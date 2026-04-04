@@ -15,7 +15,8 @@ async function bootstrap() {
 
 // En lugar de '0.0.0.0', pon tu IP de red:
   // red cable Dntic
-  await app.listen(3000, '192.168.2.54');
+  //await app.listen(3000, '192.168.2.54');
+  await app.listen(3000, '192.168.0.3');
   // red wifi Dntic
   //await app.listen(3000, '172.16.1.32');
 

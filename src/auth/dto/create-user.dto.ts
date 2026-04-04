@@ -26,6 +26,11 @@ export class CreateUserDto {
   @MinLength(8)
   password: string;
 
+  // Añadir después del campo password
+  @IsOptional()
+  @IsString()
+  foto?: string;
+
   @IsString()
   @IsNotEmpty()
   @Matches(/^[0-9+]+$/, { message: 'El teléfono solo debe contener números y el símbolo +' })
@@ -52,4 +57,10 @@ export class CreateUserDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
   sueldoActual?: number;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^[SN]$/, { message: 'dellog debe ser S o N' })
+  @MinLength(1)
+  dellog?: string;
 }

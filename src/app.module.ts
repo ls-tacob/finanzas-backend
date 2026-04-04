@@ -5,6 +5,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BudgetModule } from './budget/budget.module';
 import { BudgetService } from './budget/budget.service';
+import { CurrencyService } from './currency/currency.service';
+import { CurrencyModule } from './currency/currency.module';
 
 @Module({
   imports: [
@@ -30,7 +32,9 @@ import { BudgetService } from './budget/budget.service';
     }),
 
     BudgetModule,
+
+    CurrencyModule,
   ],
-  providers: [BudgetService],
+  providers: [BudgetService, CurrencyService],
 })
 export class AppModule {}

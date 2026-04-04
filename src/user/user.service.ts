@@ -105,7 +105,6 @@ export class UserService { // Cambiado a export class (sin default)
   // LISTAR TODOS LOS USUARIOS
   async findAll() {
     return await this.userRepository.find({
-      where: { estado: 'A' }, // Solo activos
       relations: ['info'],
       order: { apellidos: 'ASC' }
     });
@@ -127,32 +126,45 @@ export class UserService { // Cambiado a export class (sin default)
   }
   // user.service.ts
 
-  async findById(id: number) {
+  async findById(id: number, showDeleted: boolean = false) {
+    // Si showDeleted es true, no filtramos por dellog (admin puede ver eliminados)
+    const whereCondition: any = { id: id };
+
+    if (!showDeleted) {
+      whereCondition.dellog = 'N'; // Solo usuarios NO eliminados
+    }
+
     const user = await this.userRepository.findOne({
-      where: { id: id, dellog: 'N' }, // Buscamos por ID real de DB
+      where: whereCondition,
       relations: ['info']
     });
 
     if (!user) throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
 
-
     return user;
   }
 
   async update(id: number, updateUserDto: any) {
-    // 1. Buscamos el usuario y su relación
     const user = await this.userRepository.findOne({
-      where: { id: id }, // Asegúrate si es 'id' o 'idUsuario'
+      where: { id: id },
       relations: ['info']
     });
 
     if (!user) throw new NotFoundException('Usuario no encontrado');
 
-    // 2. EXTRAEMOS CON DESESTRUCTURACIÓN LIMPIA
-    // Sacamos 'info' (que trae edad, correo, etc.) y el resto (nombres, idRol, etc.)
     const { info, ...userData } = updateUserDto;
 
-    // 3. Validación de Correo (solo si el admin envió el campo 'info')
+    // Validación de cédula
+    if (userData.cedula && userData.cedula !== user.cedula) {
+      const cedulaExists = await this.userRepository.findOne({
+        where: { cedula: userData.cedula }
+      });
+      if (cedulaExists) {
+        throw new ConflictException('La cédula ya está registrada por otro usuario');
+      }
+    }
+
+    // Validación de correo
     if (info?.correo && info.correo !== user.info?.correo) {
       const emailExists = await this.userInfoRepository.findOne({
         where: { correo: info.correo }
@@ -160,13 +172,12 @@ export class UserService { // Cambiado a export class (sin default)
       if (emailExists) throw new ConflictException('El correo ya está en uso');
     }
 
-    // 4. Actualizar tabla principal (USUARIO)
-    // Solo actualizamos si userData tiene campos (nombres, apellidos, idRol, estado)
+    // ✅ Actualizar tabla principal (incluye foto si viene)
     if (Object.keys(userData).length > 0) {
       await this.userRepository.update(id, userData);
     }
 
-    // 5. Actualizar tabla de detalle (USUARIO_INFO)
+    // Actualizar tabla de detalle
     if (info && user.info) {
       await this.userInfoRepository.update(user.info.idInfo, info);
     }

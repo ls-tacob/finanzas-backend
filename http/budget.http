@@ -1,5 +1,5 @@
 ### Variables
-@baseUrl = http://192.168.2.54:3000
+@baseUrl = http://192.168.0.3:3000
 
 ### 1. LOGIN
 # @name login
@@ -7,8 +7,8 @@ POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "correo": "santiago_prwo_tewks5sst@ejemplo.com",
-  "password": "MiClaveSegura123!"
+  "correo": "santi@gmail.com",
+  "password": "clave123"
 }
 
 > {%

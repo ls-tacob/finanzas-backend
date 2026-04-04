@@ -1,0 +1,17 @@
+### Test de API de divisas - AwesomeAPI
+GET https://economia.awesomeapi.com.br/json/last/USD-COP
+
+### Test de API de divisas - Frankfurter (alternativa)
+GET https://api.frankfurter.app/latest?from=USD&to=COP
+
+### Test de API de divisas - ExchangeRate-API (alternativa)
+GET https://open.er-api.com/v6/latest/USD
+
+### Test de API de noticias
+GET https://saurav.tech/NewsAPI/top-headlines/category/business/us.json
+
+### Test de nuestro endpoint de exchange-rates
+GET http://192.168.0.3:3000/currency/exchange-rates
+
+### Test de nuestro endpoint de summary
+GET http://192.168.0.3:3000/currency/summary

@@ -46,14 +46,21 @@ export class UserController {
 
   // user.controller.ts
 
-  @Get(':id') // Cambiamos 'cedula/:cedula' por ':id'
+  @Get(':id')
   @UseGuards(JwtAuthGuard)
   async findOne(@Param('id', ParseIntPipe) id: number, @Req() req) {
-    // Verificamos que sea Admin (rol 1)
-    if (Number(req.user.role) !== 1) {
+    const isAdmin = Number(req.user.role) === 1;
+    const isOwner = Number(req.user.id) === id;
+
+    // Si NO es admin y NO es el dueño, no puede ver
+    if (!isAdmin && !isOwner) {
       throw new ForbiddenException('No tienes autorización para ver este usuario');
     }
-    return await this.userService.findById(id);
+
+    // Solo admin puede ver usuarios eliminados (dellog = 'S')
+    const showDeleted = isAdmin;
+
+    return await this.userService.findById(id, showDeleted);
   }
 
   @Patch(':id')

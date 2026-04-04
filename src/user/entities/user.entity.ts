@@ -27,6 +27,10 @@ export class User {
   @Column({ name: 'PASSWORD' })
   password: string;
 
+  // Añadir este campo después de PASSWORD
+  @Column({ name: 'FOTO', type: 'varchar2', length: 500, nullable: true })
+  foto: string;
+
   @Column({ name: 'ESTADO', default: 'A' })
   estado: string;
 

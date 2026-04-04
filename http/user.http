@@ -1,4 +1,5 @@
-@baseUrl = http://192.168.2.54:3000
+//@baseUrl = http://192.168.2.54:3000
+@baseUrl = http://192.168.0.3:3000
 //@baseUrl = http://172.16.1.32:3000
 
 ### Petición de Registro
@@ -22,7 +23,7 @@ POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "correo": "santi@gmail.com",
+  "correo": "santi1@gmail.com",
   "password": "clave123"
 }
 
@@ -48,15 +49,15 @@ Authorization: Bearer {{authToken}}
 Content-Type: application/json
 
 {
-  "nombres": "leonel GOAT",
-  "apellidos": "Messi G",
-  "correo": "leo@gmail.com",
-  "telefono": "+593999888777",
-  "profesion": "Senior Fullstack Developer",
-  "sueldoActual": 35000.00,
-  "direccion": "Quito, Ecuador",
-  "edad": 37,
-  "idRol": 2
+  "nombres": "Leonel",
+  "apellidos": "Messi",
+  "dellog": "S",
+  "info": {
+    "correo": "leo@gmail.com",
+    "telefono": "+593999888777",
+    "sueldoActual": 35000,
+    "profesion": "Senior Developer"
+  }
 }
 
 ### Borrado lógico de usuario
